@@ -71,7 +71,7 @@ class IndexedDBService {
   }
 
   // Translation History Methods
-  async addTranslation(translation: Omit<TranslationHistory, 'id'>) {
+  async addTranslation(translation: Omit<TranslationHistory, 'id' | 'timestamp'>) {
     const db = await this.initialize();
     return await db.add('translations', {
       ...translation,
@@ -92,7 +92,7 @@ class IndexedDBService {
   }
 
   // JLPT Scores Methods
-  async addJLPTScore(score: Omit<JLPTScore, 'id'>) {
+  async addJLPTScore(score: Omit<JLPTScore, 'id' | 'timestamp'>) {
     const db = await this.initialize();
     return await db.add('jlpt_scores', {
       ...score,
@@ -113,7 +113,7 @@ class IndexedDBService {
   }
 
   // Bookmarked Phrases Methods
-  async addBookmarkedPhrase(phrase: Omit<BookmarkedPhrase, 'id'>) {
+  async addBookmarkedPhrase(phrase: Omit<BookmarkedPhrase, 'id' | 'timestamp'>) {
     const db = await this.initialize();
     return await db.add('bookmarked_phrases', {
       ...phrase,
