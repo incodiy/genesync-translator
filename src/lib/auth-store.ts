@@ -15,6 +15,7 @@ interface AuthState {
   initialize: () => Promise<void>;
   signOut: () => Promise<void>;
   signInWithGoogle: () => Promise<void>;
+  fetchUserRole: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/lib/auth-store';
 import { supabase } from '@/lib/supabase';
@@ -88,27 +87,36 @@ const AdminDashboard = () => {
         expiringSubscriptions
       });
 
-      // Load recent users
+      // Load recent users with their subscription info
       const { data: recentUsers } = await supabase
         .from('user_roles')
         .select(`
           user_id,
           role,
-          created_at,
-          subscriptions!inner(subscription_expires_at)
+          created_at
         `)
         .order('created_at', { ascending: false })
         .limit(10);
 
       if (recentUsers) {
+        // Get subscription data for these users
+        const userIds = recentUsers.map(u => u.user_id);
+        const { data: userSubscriptions } = await supabase
+          .from('subscriptions')
+          .select('user_id, subscription_expires_at')
+          .in('user_id', userIds);
+
         // Transform data to include user details
-        const usersWithDetails = recentUsers.map(user => ({
-          id: user.user_id,
-          email: user.user_id, // In real implementation, fetch email from auth.users
-          role: user.role,
-          subscription_expires_at: user.subscriptions?.subscription_expires_at || null,
-          created_at: user.created_at
-        }));
+        const usersWithDetails = recentUsers.map(user => {
+          const subscription = userSubscriptions?.find(s => s.user_id === user.user_id);
+          return {
+            id: user.user_id,
+            email: user.user_id, // In real implementation, fetch email from auth.users
+            role: user.role,
+            subscription_expires_at: subscription?.subscription_expires_at || null,
+            created_at: user.created_at
+          };
+        });
         setUsers(usersWithDetails);
       }
 
